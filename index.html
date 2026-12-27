@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Excel Towing — Halifax / HRM Live Dispatch Coverage Map</title>
-  <meta name="description" content="Accurate Halifax Regional Municipality (HRM) live tactical dispatch map for Excel Towing — Burnside HQ (15 Borden Ave), both Harbour bridges, and Highways 101, 102, 103, 107, 111 & 118." />
+  <title>Excel Towing — Halifax HRM Dispatch Map: Current vs. New Interactive Radar</title>
+  <meta name="description" content="Side-by-side comparison of Excel Towing's current website schematic map vs. our accurate, interactive Halifax Regional Municipality (HRM) live dispatch radar." />
   <meta name="theme-color" content="#070d19" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://apesensei.github.io/excel-hrm-dispatch-map/" />
-  <meta property="og:title" content="Excel Towing — Halifax / HRM Live Dispatch Map" />
-  <meta property="og:description" content="Interactive Halifax Regional Municipality dispatch radar from 15 Borden Ave, Burnside across Highways 101, 102, 103, 107, 111 & 118." />
+  <meta property="og:title" content="Excel Towing — Current Map vs. New Live HRM Dispatch Radar" />
+  <meta property="og:description" content="See what's currently on exceltowing.ca versus the real, interactive Halifax HRM dispatch map built for Excel Towing." />
   <meta property="og:image" content="https://apesensei.github.io/excel-hrm-dispatch-map/preview-map.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Excel Towing — Halifax / HRM Live Dispatch Map" />
+  <meta name="twitter:title" content="Excel Towing — Current Map vs. New Live HRM Dispatch Radar" />
   <meta name="twitter:image" content="https://apesensei.github.io/excel-hrm-dispatch-map/preview-map.jpg" />
+
   <link rel="icon" type="image/svg+xml" href="./excel-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-page: #f4f7fc;
@@ -28,8 +29,12 @@
       --excel-blue: #1f75b9;
       --excel-indigo: #2d3a8d;
       --excel-gold: #ffde1b;
+      --danger: #d93848;
+      --danger-bg: #fff1f2;
+      --danger-border: #fecdd3;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     html, body {
       background: var(--bg-page);
       color: var(--ink-dark);
@@ -38,7 +43,7 @@
       overflow-x: hidden;
     }
 
-    /* Unified Excel Towing Brand Topbar */
+    /* Sticky Official Excel Brand Topbar */
     .topbar {
       width: 100%;
       background: #070d19;
@@ -51,7 +56,7 @@
       gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
     .brand-lockup {
       display: flex;
@@ -111,27 +116,215 @@
       white-space: nowrap;
     }
     .nav-pill:hover { color: #ffffff; border-color: rgba(255, 222, 27, 0.45); }
-    .nav-pill.active {
-      background: rgba(31, 117, 185, 0.28);
+    .nav-pill.gold {
+      background: rgba(255, 222, 27, 0.14);
       border-color: var(--excel-gold);
       color: var(--excel-gold);
     }
 
-    /* Main Split Layout matching "WE KNOW THESE ROADS." */
+    /* Page Container */
     .page-shell {
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      padding: 40px 28px 56px;
-      padding-bottom: max(48px, env(safe-area-inset-bottom));
+      padding: 32px 28px 64px;
+      padding-bottom: max(56px, env(safe-area-inset-bottom));
+    }
+
+    /* Big Section Banners: WHAT YOU CURRENTLY HAVE vs. WHAT WE BUILT FOR YOU */
+    .stage-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #dbe4f2;
+    }
+    .stage-banner.is-new {
+      border-bottom-color: var(--excel-blue);
+    }
+    .stage-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .stage-kicker.old {
+      background: var(--danger-bg);
+      color: #b42334;
+      border: 1px solid var(--danger-border);
+    }
+    .stage-kicker.new {
+      background: #08152c;
+      color: var(--excel-gold);
+      border: 1px solid rgba(255, 222, 27, 0.48);
+    }
+    .stage-heading {
+      font-family: "Saira Condensed", sans-serif;
+      font-size: clamp(38px, 5.4vw, 68px);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #0b1426;
+    }
+    .stage-heading .accent-red { color: #c42739; }
+    .stage-heading .accent-blue { color: #1659a8; }
+    .stage-note {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #607290;
+      max-width: 360px;
+    }
+
+    /* ACT 1: WHAT YOU CURRENTLY HAVE (Verbatim exceltowing.ca Schematic + Audit) */
+    .current-block {
+      background: #ffffff;
+      border: 1px solid #dce3f0;
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 10px 30px rgba(10, 18, 34, 0.05);
+      margin-bottom: 30px;
+    }
+    .current-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.15fr) minmax(280px, 0.85fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .old-map-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 640 / 440;
+      background: radial-gradient(ellipse at 50% 45%, #121c38 0%, #090e1f 75%, #070b18 100%);
+      border-radius: 10px;
+      border: 1px solid #263156;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+    .old-map-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .old-rig-tag {
+      position: absolute;
+      left: 16px;
+      bottom: 12px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6b76a8;
+    }
+    .old-live-stamp {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #fda4af;
+      background: rgba(159, 18, 57, 0.35);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+    .audit-title {
+      font-family: "Saira Condensed", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0f192e;
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .audit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .audit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #3f4f6b;
+      background: #f9fbff;
+      border: 1px solid #e4eaf5;
+      border-left: 3px solid var(--danger);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .audit-x {
+      color: var(--danger);
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .audit-list strong { color: #0c162b; }
+
+    /* BOLD "VS. WHAT WE BUILT FOR YOU" TRANSITION STRIP */
+    .vs-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 18px 0 32px;
+    }
+    .vs-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #cbd6ea, transparent);
+    }
+    .vs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      background: linear-gradient(135deg, #09162e 0%, #163366 100%);
+      color: var(--excel-gold);
+      border: 1.5px solid var(--excel-gold);
+      border-radius: 99px;
+      padding: 11px 22px;
+      font-family: "Saira Condensed", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 14px 32px rgba(9, 22, 46, 0.24);
+      white-space: nowrap;
+      transition: transform 0.16s ease;
+    }
+    .vs-pill:hover { transform: translateY(-2px); }
+
+    /* ACT 2: WHAT WE BUILT FOR YOU (Full Interactive HRM Tactical Dispatch Radar) */
+    .built-block {
+      scroll-margin-top: 72px;
     }
     .dispatch-section {
       display: grid;
       grid-template-columns: minmax(340px, 0.86fr) minmax(560px, 1.34fr);
-      gap: 44px;
+      gap: 40px;
       align-items: center;
     }
-
     .eyebrow {
       display: inline-flex;
       align-items: center;
@@ -141,7 +334,7 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--excel-indigo);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-weight: 500;
     }
     .eyebrow::before {
@@ -151,25 +344,25 @@
       background: #e5b800;
       display: inline-block;
     }
-    h1 {
+    h2.section-h {
       font-family: "Saira Condensed", sans-serif;
-      font-size: clamp(44px, 5vw, 68px);
+      font-size: clamp(40px, 4.6vw, 60px);
       line-height: 0.93;
       font-weight: 800;
       letter-spacing: -0.01em;
       color: #0b1426;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .lead {
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.65;
       color: var(--ink-muted);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       max-width: 460px;
     }
 
-    /* Interactive Highway Corridor Shields (clean 3x2 grid — zero orphan wrap!) */
+    /* Interactive Highway Corridor Shields (3x2 grid) */
     .shields-label {
       font-family: "IBM Plex Mono", monospace;
       font-size: 9.5px;
@@ -182,7 +375,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       max-width: 360px;
     }
     .hwy-btn {
@@ -220,7 +413,7 @@
     .hwy-btn.active .hwy-prefix { color: #8cb2e0; }
     .hwy-btn.active .hwy-num { color: var(--excel-gold); }
 
-    /* Interactive HRM Zones Grid (matches Screenshot 2's 2-column zone list, now clickable!) */
+    /* Interactive HRM Zones Grid */
     .zones-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -231,7 +424,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-bottom: 1px solid #dde4f0;
       background: transparent;
       border-left: none;
@@ -277,13 +470,13 @@
     }
     .zone-item.active .zone-eta-tag { color: #164f9c; font-weight: 700; }
 
-    /* Tactical HRM Dispatch Radar Card — Docked Header & Footer (ZERO overlap with Halifax/Airport!) */
+    /* Tactical HRM Dispatch Radar Card — Docked Header & Footer (ZERO overlap) */
     .map-card {
       position: relative;
       width: 100%;
       background: #081224;
       border-radius: 12px;
-      border: 1px solid var(--navy-border);
+      border: 1.5px solid rgba(57, 160, 255, 0.35);
       box-shadow: 0 28px 65px rgba(6, 12, 24, 0.28), 0 4px 16px rgba(6, 12, 24, 0.14);
       overflow: hidden;
       user-select: none;
@@ -307,10 +500,7 @@
       background: #081224;
       overflow: hidden;
     }
-    #mapMount {
-      position: absolute;
-      inset: 0;
-    }
+    #mapMount { position: absolute; inset: 0; }
     .hrm-svg, .hrm-canvas {
       position: absolute;
       inset: 0;
@@ -320,32 +510,12 @@
     }
     .hrm-canvas { pointer-events: none; }
 
-    /* SVG Interactive States */
-    .hwy-corridor.is-active .hwy-stroke {
-      stroke: #ffde1b;
-      stroke-width: 3.4;
-    }
-    .hwy-corridor.is-active .hwy-halo {
-      stroke: #ffde1b;
-      stroke-opacity: 0.36;
-      stroke-width: 8.5;
-    }
-    .map-shield.is-active .shield-box {
-      fill: #1b2f58;
-      stroke: #ffde1b;
-      stroke-width: 1.8;
-    }
+    .hwy-corridor.is-active .hwy-stroke { stroke: #ffde1b; stroke-width: 3.4; }
+    .hwy-corridor.is-active .hwy-halo { stroke: #ffde1b; stroke-opacity: 0.36; stroke-width: 8.5; }
+    .map-shield.is-active .shield-box { fill: #1b2f58; stroke: #ffde1b; stroke-width: 1.8; }
     .map-shield.is-active .shield-txt { fill: #ffde1b; }
-    .zone-node.is-active .zone-dot {
-      fill: #ffffff;
-      stroke: #ffde1b;
-      stroke-width: 2.6;
-      r: 6.4;
-    }
-    .zone-node.is-active .zone-label {
-      fill: #ffde1b;
-      font-weight: 700;
-    }
+    .zone-node.is-active .zone-dot { fill: #ffffff; stroke: #ffde1b; stroke-width: 2.6; r: 6.4; }
+    .zone-node.is-active .zone-label { fill: #ffde1b; font-weight: 700; }
 
     .origin-chip {
       font-family: "IBM Plex Mono", monospace;
@@ -358,7 +528,6 @@
       text-overflow: ellipsis;
     }
     .origin-chip strong { color: #ffde1b; font-weight: 600; }
-
     .live-badge {
       display: inline-flex;
       align-items: center;
@@ -422,7 +591,6 @@
     }
     .dr-val.gold { color: var(--excel-gold); }
     .dr-val.cyan { color: #56c2ff; }
-
     .map-foot {
       display: flex;
       justify-content: space-between;
@@ -453,32 +621,68 @@
       color: #ffde1b;
     }
 
-    /* Mobile-First Responsive Layout (< 960px): Full 100% Uncropped HRM Map FIRST above the fold! */
+    /* Upgrade Highlights Strip */
+    .upgrade-strip {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .up-card {
+      background: #ffffff;
+      border: 1px solid #dbe4f2;
+      border-top: 3px solid var(--excel-blue);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .up-title {
+      font-family: "Saira Condensed", sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0b1426;
+      margin-bottom: 4px;
+    }
+    .up-desc {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #52627d;
+    }
+
+    /* Mobile-First Responsive Layout (< 960px) */
     @media (max-width: 960px) {
-      .page-shell { padding: 12px 12px 44px; }
-      .dispatch-section {
-        grid-template-columns: 1fr;
-        gap: 22px;
-      }
+      .page-shell { padding: 16px 14px 48px; }
+      .stage-banner { margin-bottom: 16px; padding-bottom: 12px; }
+      .current-block { padding: 16px; margin-bottom: 20px; }
+      .current-grid { grid-template-columns: 1fr; gap: 18px; }
+      .audit-title { font-size: 22px; }
+      .audit-list li { font-size: 13px; padding: 9px 10px; }
+      .vs-divider { margin: 14px 0 24px; gap: 10px; }
+      .vs-pill { font-size: 16px; padding: 10px 16px; }
+      .dispatch-section { grid-template-columns: 1fr; gap: 22px; }
       .map-col { order: -1; }
       .map-hud-top { padding: 8px 10px; }
       .origin-chip { font-size: 9px; }
       .origin-long { display: none; }
       .live-badge { font-size: 8.5px; padding: 3px 8px; }
       .map-hud-bottom { padding: 9px 10px; }
-      .dispatch-readout {
-        grid-template-columns: 1fr auto;
-        gap: 6px 10px;
-      }
+      .dispatch-readout { grid-template-columns: 1fr auto; gap: 6px 10px; }
       .dr-val { font-size: 10.5px; }
       .dr-hide-mobile { display: none; }
-      .brand-logo { height: 30px; }
+      .topbar { padding: 9px 12px; gap: 8px; }
+      .brand-lockup { gap: 8px; }
+      .brand-logo { height: 28px; }
+      .brand-title { font-size: 13.5px; }
       .brand-sub { display: none; }
       .brand-title-long { display: none; }
-      .nav-pill { font-size: 9.5px; padding: 6px 9px; }
+      .nav-pill { font-size: 9px; padding: 6px 8px; }
       .hwy-row { max-width: none; }
-      .hwy-btn { padding: 8px 8px; }
       .zone-item { padding: 11px 8px; font-size: 11.5px; }
+      .upgrade-strip { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+    }
+    @media (max-width: 520px) {
+      .brand-meta { display: none; }
+      .upgrade-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -487,114 +691,214 @@
     <div class="brand-lockup">
       <img src="./excel-logo.svg" alt="Excel Towing Halifax" class="brand-logo" />
       <div class="brand-meta">
-        <span class="brand-title">HRM Dispatch Map<span class="brand-title-long"> · Live Coverage Radar</span></span>
+        <span class="brand-title">HRM Dispatch Map<span class="brand-title-long"> · Before &amp; After Upgrade</span></span>
         <span class="brand-sub">15 Borden Ave, Burnside · 902-809-4357</span>
       </div>
     </div>
-    <nav class="nav-tabs" aria-label="Dispatch quick actions">
-      <a class="nav-pill active" href="tel:+19028094357">902-809-4357</a>
+    <nav class="nav-tabs" aria-label="Jump navigation">
+      <a class="nav-pill" href="#current">Current</a>
+      <a class="nav-pill gold" href="#built">What We Built ↓</a>
     </nav>
   </header>
 
   <main class="page-shell">
-    <section class="dispatch-section">
-      <div class="copy-col">
-        <div class="eyebrow">Coverage Map · 24/7 HRM Dispatch</div>
-        <h1>We Know<br />These Roads.</h1>
-        <p class="lead">
-          Staged from our Burnside yard at 15 Borden Ave and running the full ring of provincial
-          highways — from both harbour bridges and the new Burnside 107 connector straight to the
-          airport corridor. Tap any highway or zone to trace live dispatch.
-        </p>
+    <!-- =================================================================== -->
+    <!-- ACT 1: WHAT YOU CURRENTLY HAVE (VERBATIM LIVE EXCELTOWING.CA MAP)   -->
+    <!-- =================================================================== -->
+    <section id="current">
+      <div class="stage-banner">
+        <div>
+          <div class="stage-kicker old">01 · Live on exceltowing.ca Today</div>
+          <h1 class="stage-heading">What You <span class="accent-red">Currently Have</span></h1>
+        </div>
+        <p class="stage-note">Exact static SVG currently published in your website's "We Know These Roads" section.</p>
+      </div>
 
-        <div class="shields-label">Select Provincial Corridor</div>
-        <div class="hwy-row" id="hwyRow">
-          <button type="button" class="hwy-btn" data-hwy="101"><span class="hwy-prefix">HWY</span><span class="hwy-num">101</span></button>
-          <button type="button" class="hwy-btn" data-hwy="102"><span class="hwy-prefix">HWY</span><span class="hwy-num">102</span></button>
-          <button type="button" class="hwy-btn" data-hwy="103"><span class="hwy-prefix">HWY</span><span class="hwy-num">103</span></button>
-          <button type="button" class="hwy-btn" data-hwy="107"><span class="hwy-prefix">HWY</span><span class="hwy-num">107</span></button>
-          <button type="button" class="hwy-btn" data-hwy="111"><span class="hwy-prefix">HWY</span><span class="hwy-num">111</span></button>
-          <button type="button" class="hwy-btn" data-hwy="118"><span class="hwy-prefix">HWY</span><span class="hwy-num">118</span></button>
+      <div class="current-block">
+        <div class="current-grid">
+          <div class="old-map-card" aria-label="Current schematic coverage map live on exceltowing.ca">
+            <span class="old-live-stamp">Current Website Map</span>
+            <!-- Verbatim SVG extracted directly from https://exceltowing.ca/#coverage -->
+            <svg viewBox="0 0 640 440" fill="none" aria-hidden="true">
+              <path d="M300 0 C 320 120, 300 220, 340 320 C 360 380, 340 440, 340 440 L 400 440 C 400 360, 420 260, 380 160 C 360 90, 370 30, 360 0 Z" fill="#0B1024" stroke="#26305C" stroke-width="1.5"></path>
+              <text x="352" y="240" fill="#3A4488" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2" transform="rotate(80 352 240)">HALIFAX HARBOUR</text>
+              <g stroke="#2E397A" stroke-width="2">
+                <path d="M60 120 C 160 140, 220 120, 250 200"></path>
+                <path d="M250 200 C 260 260, 200 300, 120 340"></path>
+                <path d="M420 120 C 500 150, 560 220, 540 320"></path>
+                <path d="M420 120 C 460 60, 540 60, 600 90"></path>
+                <path d="M250 200 L 420 210" stroke-dasharray="8 8"></path>
+              </g>
+              <path d="M60 120 C 160 140, 220 120, 250 200 C 260 260, 200 300, 120 340" stroke="#3E9BE0" stroke-width="1.5" opacity=".25"></path>
+              <path d="M420 120 C 500 150, 560 220, 540 320" stroke="#3E9BE0" stroke-width="1.5" opacity=".25"></path>
+              <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#EEF1FB" letter-spacing="1">
+                <g><circle cx="180" cy="130" r="6" fill="#FFDE1B"></circle><text x="194" y="126">BEDFORD</text></g>
+                <g><circle cx="250" cy="215" r="7" fill="#FFDE1B"></circle><text x="150" y="238">HALIFAX</text></g>
+                <g><circle cx="430" cy="205" r="7" fill="#FFDE1B"></circle><text x="446" y="209">DARTMOUTH</text></g>
+                <g><circle cx="90" cy="200" r="5" fill="#FFDE1B"></circle><text x="20" y="185">HAMMONDS PLAINS</text></g>
+                <g><circle cx="540" cy="300" r="5" fill="#FFDE1B"></circle><text x="446" y="330">COLE HARBOUR</text></g>
+                <g><circle cx="560" cy="95" r="5" fill="#FFDE1B"></circle><text x="450" y="80">AIRPORT · 102</text></g>
+              </g>
+              <g stroke="#3E9BE0" stroke-width="2">
+                <line x1="290" y1="180" x2="370" y2="175"></line>
+                <line x1="300" y1="260" x2="380" y2="255"></line>
+              </g>
+            </svg>
+            <span class="old-rig-tag">SCHEMATIC · HRM DISPATCH ZONE</span>
+          </div>
+
+          <div>
+            <h2 class="audit-title">Why This Hurts Credibility</h2>
+            <ul class="audit-list">
+              <li><span class="audit-x">✕</span><span><strong>Not real Halifax geography:</strong> Halifax Harbour is drawn as a straight tube with no Bedford Basin, no Peninsula, no Northwest Arm, and Airport 102 placed off in the Eastern Shore.</span></li>
+              <li><span class="audit-x">✕</span><span><strong>Missing your Burnside HQ:</strong> Your actual dispatch yard at 15 Borden Ave isn't marked anywhere — hiding your fastest strategic advantage.</span></li>
+              <li><span class="audit-x">✕</span><span><strong>Invented highway squiggles:</strong> Sackville, Bayers Lake, Hwy 101, 103, 111, 118, and the new Hwy 107 Burnside Expressway aren't accurately mapped.</span></li>
+              <li><span class="audit-x">✕</span><span><strong>Completely static:</strong> Zero interactivity, zero realistic ETAs, zero live fleet presence — doesn't match the heavy iron you actually run.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BIG TRANSITION DIVIDER                                              -->
+    <!-- =================================================================== -->
+    <div class="vs-divider">
+      <div class="vs-line"></div>
+      <a class="vs-pill" href="#built">▼ &nbsp; VS. What We Built For You &nbsp; ▼</a>
+      <div class="vs-line"></div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ACT 2: WHAT WE BUILT FOR YOU (LIVE INTERACTIVE HRM DISPATCH RADAR)  -->
+    <!-- =================================================================== -->
+    <section id="built" class="built-block">
+      <div class="stage-banner is-new">
+        <div>
+          <div class="stage-kicker new">02 · Custom Built · Real HRM Cartography</div>
+          <h2 class="stage-heading">What We <span class="accent-blue">Built For You</span></h2>
+        </div>
+        <p class="stage-note">Tap any highway shield, rapid-response zone, or map pin to trace live dispatch from 15 Borden Ave.</p>
+      </div>
+
+      <div class="dispatch-section">
+        <div class="copy-col">
+          <div class="eyebrow">Coverage Map · 24/7 HRM Dispatch</div>
+          <h2 class="section-h">We Know<br />These Roads.</h2>
+          <p class="lead">
+            Staged from your Burnside yard at 15 Borden Ave and running the full ring of provincial
+            highways — from both harbour bridges and the new Burnside 107 connector straight to the
+            airport corridor. Tap any highway or zone to trace live dispatch.
+          </p>
+
+          <div class="shields-label">Select Provincial Corridor</div>
+          <div class="hwy-row" id="hwyRow">
+            <button type="button" class="hwy-btn" data-hwy="101"><span class="hwy-prefix">HWY</span><span class="hwy-num">101</span></button>
+            <button type="button" class="hwy-btn" data-hwy="102"><span class="hwy-prefix">HWY</span><span class="hwy-num">102</span></button>
+            <button type="button" class="hwy-btn" data-hwy="103"><span class="hwy-prefix">HWY</span><span class="hwy-num">103</span></button>
+            <button type="button" class="hwy-btn" data-hwy="107"><span class="hwy-prefix">HWY</span><span class="hwy-num">107</span></button>
+            <button type="button" class="hwy-btn" data-hwy="111"><span class="hwy-prefix">HWY</span><span class="hwy-num">111</span></button>
+            <button type="button" class="hwy-btn" data-hwy="118"><span class="hwy-prefix">HWY</span><span class="hwy-num">118</span></button>
+          </div>
+
+          <div class="shields-label">HRM Rapid-Response Zones</div>
+          <div class="zones-grid" id="zonesGrid">
+            <button type="button" class="zone-item active" data-zone="halifax">
+              <span class="zone-item-left"><span class="zone-sq"></span>Halifax</span>
+              <span class="zone-eta-tag">14 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="dartmouth">
+              <span class="zone-item-left"><span class="zone-sq"></span>Dartmouth</span>
+              <span class="zone-eta-tag">9 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="bedford">
+              <span class="zone-item-left"><span class="zone-sq"></span>Bedford</span>
+              <span class="zone-eta-tag">9 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="hammonds_plains">
+              <span class="zone-item-left"><span class="zone-sq"></span>Hammonds Plains</span>
+              <span class="zone-eta-tag">20 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="sackville">
+              <span class="zone-item-left"><span class="zone-sq"></span>Sackville</span>
+              <span class="zone-eta-tag">11 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="cole_harbour">
+              <span class="zone-item-left"><span class="zone-sq"></span>Cole Harbour</span>
+              <span class="zone-eta-tag">14 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="bayers_lake">
+              <span class="zone-item-left"><span class="zone-sq"></span>Bayers Lake / 103</span>
+              <span class="zone-eta-tag">15 MIN</span>
+            </button>
+            <button type="button" class="zone-item" data-zone="airport">
+              <span class="zone-item-left"><span class="zone-sq"></span>Airport · YHZ</span>
+              <span class="zone-eta-tag">23 MIN</span>
+            </button>
+          </div>
         </div>
 
-        <div class="shields-label">HRM Rapid-Response Zones</div>
-        <div class="zones-grid" id="zonesGrid">
-          <button type="button" class="zone-item active" data-zone="halifax">
-            <span class="zone-item-left"><span class="zone-sq"></span>Halifax</span>
-            <span class="zone-eta-tag">14 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="dartmouth">
-            <span class="zone-item-left"><span class="zone-sq"></span>Dartmouth</span>
-            <span class="zone-eta-tag">9 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="bedford">
-            <span class="zone-item-left"><span class="zone-sq"></span>Bedford</span>
-            <span class="zone-eta-tag">9 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="hammonds_plains">
-            <span class="zone-item-left"><span class="zone-sq"></span>Hammonds Plains</span>
-            <span class="zone-eta-tag">20 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="sackville">
-            <span class="zone-item-left"><span class="zone-sq"></span>Sackville</span>
-            <span class="zone-eta-tag">11 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="cole_harbour">
-            <span class="zone-item-left"><span class="zone-sq"></span>Cole Harbour</span>
-            <span class="zone-eta-tag">14 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="bayers_lake">
-            <span class="zone-item-left"><span class="zone-sq"></span>Bayers Lake / 103</span>
-            <span class="zone-eta-tag">15 MIN</span>
-          </button>
-          <button type="button" class="zone-item" data-zone="airport">
-            <span class="zone-item-left"><span class="zone-sq"></span>Airport · YHZ</span>
-            <span class="zone-eta-tag">23 MIN</span>
-          </button>
+        <div class="map-col">
+          <div class="map-card">
+            <div class="map-hud-top">
+              <div class="origin-chip">
+                <strong>HQ</strong> · 15 BORDEN AVE<span class="origin-long">, BURNSIDE</span>
+              </div>
+              <div class="live-badge">
+                <span class="live-dot"></span>
+                <span>HRM Dispatch · 24/7</span>
+              </div>
+            </div>
+
+            <div class="map-viewport">
+              <div id="mapMount"></div>
+            </div>
+
+            <div class="map-hud-bottom">
+              <div class="dispatch-readout">
+                <div class="dr-col">
+                  <span class="dr-lbl">Active Dispatch Route</span>
+                  <span class="dr-val" id="drRoute">BURNSIDE HQ → HALIFAX</span>
+                </div>
+                <div class="dr-col">
+                  <span class="dr-lbl">Est. ETA</span>
+                  <span class="dr-val gold" id="drEta">14 MIN · 9.8 KM</span>
+                </div>
+                <div class="dr-col dr-hide-mobile">
+                  <span class="dr-lbl">Assigned Unit</span>
+                  <span class="dr-val cyan" id="drUnit">UNIT 313 · FLATBED</span>
+                </div>
+                <div class="dr-col dr-hide-mobile">
+                  <span class="dr-lbl">Corridor</span>
+                  <span class="dr-val" id="drBridge">MACKAY HEAVY OK</span>
+                </div>
+              </div>
+
+              <div class="map-foot">
+                <span>HRM DISPATCH RADAR · 44.702°N 63.601°W</span>
+                <button type="button" class="auto-toggle active" id="autoToggle">Auto Scan: ON</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="map-col">
-        <div class="map-card">
-          <div class="map-hud-top">
-            <div class="origin-chip">
-              <strong>HQ</strong> · 15 BORDEN AVE<span class="origin-long">, BURNSIDE</span>
-            </div>
-            <div class="live-badge">
-              <span class="live-dot"></span>
-              <span>HRM Dispatch · 24/7</span>
-            </div>
-          </div>
-
-          <div class="map-viewport">
-            <div id="mapMount"></div>
-          </div>
-
-          <div class="map-hud-bottom">
-            <div class="dispatch-readout">
-              <div class="dr-col">
-                <span class="dr-lbl">Active Dispatch Route</span>
-                <span class="dr-val" id="drRoute">BURNSIDE HQ → HALIFAX</span>
-              </div>
-              <div class="dr-col">
-                <span class="dr-lbl">Est. ETA</span>
-                <span class="dr-val gold" id="drEta">11 MIN</span>
-              </div>
-              <div class="dr-col dr-hide-mobile">
-                <span class="dr-lbl">Assigned Unit</span>
-                <span class="dr-val cyan" id="drUnit">UNIT 313 · FLATBED</span>
-              </div>
-              <div class="dr-col dr-hide-mobile">
-                <span class="dr-lbl">Corridor</span>
-                <span class="dr-val" id="drBridge">MACKAY CLEAR</span>
-              </div>
-            </div>
-
-            <div class="map-foot">
-              <span>HRM DISPATCH RADAR · 44.702°N 63.601°W</span>
-              <button type="button" class="auto-toggle active" id="autoToggle">Auto Scan: ON</button>
-            </div>
-          </div>
+      <div class="upgrade-strip">
+        <div class="up-card">
+          <div class="up-title">100% Real HRM Map</div>
+          <p class="up-desc">True Bedford Basin, Peninsula, Northwest Arm, Dartmouth lakes, and all six 100-series highways — zero generic Google Maps chrome.</p>
+        </div>
+        <div class="up-card">
+          <div class="up-title">15 Borden Ave Hub</div>
+          <p class="up-desc">Anchored on your exact Burnside yard with 10 / 15 / 20-min response rings and the new Hwy 107 Burnside Expressway mapped.</p>
+        </div>
+        <div class="up-card">
+          <div class="up-title">Heavy-Truck Accurate</div>
+          <p class="up-desc">Commercial dispatch routes strictly over the A. Murray MacKay Bridge, respecting Macdonald's 3,200 kg truck restriction.</p>
+        </div>
+        <div class="up-card">
+          <div class="up-title">72 KB · Mobile First</div>
+          <p class="up-desc">Pure vector + 60fps Canvas radar built directly into Excel's brand palette — loads instantaneously on iPhone &amp; Android.</p>
         </div>
       </div>
     </section>
